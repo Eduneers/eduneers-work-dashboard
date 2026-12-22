@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد شغل EDUNEERS</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1c2430;--muted:#5b6675;--border:#e2e6ec;--accent:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212c;--text:#e8edf4;--muted:#9aa7b8;--border:#2b3442;--accent:#6ea8fe}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:24px 20px 8px;max-width:1100px;margin:auto}
+h1{margin:0 0 4px;font-size:26px}.sub{color:var(--muted);margin:0 0 16px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;max-width:1100px;margin:auto;padding:0 20px 14px}
+input,select{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:15px}
+input{flex:1;min-width:200px}
+.stats{max-width:1100px;margin:auto;padding:0 20px 6px;color:var(--muted);font-size:14px}
+main{max-width:1100px;margin:auto;padding:10px 20px 40px}
+h2{font-size:19px;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:16.5px;line-height:1.45}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.badge{border:1px solid var(--border);border-radius:999px;padding:2px 9px}
+.status{color:var(--accent);font-weight:600}
+p{margin:0;font-size:14px;line-height:1.7}
+.lbl{font-weight:700}
+.next{color:var(--muted)}
+a.open{margin-top:auto;display:inline-block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;padding:9px;border-radius:10px;font-weight:600}
+.nolink{margin-top:auto;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--border);padding:9px;border-radius:10px}
+footer{max-width:1100px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>داشبورد شغل EDUNEERS</h1>
+<p class="sub">كل شيت وملف اتعمل: الهدف منه، عملناه ليه، إمتى، حالته، واللينك المباشر. آخر تحديث: 2026-12-22</p>
+</header>
+<div class="controls">
+<input id="q" type="search" placeholder="ابحث بالاسم أو الهدف أو الحالة…">
+<select id="cat"><option value="">كل الأقسام</option></select>
+<select id="type"><option value="">كل الأنواع</option></select>
+</div>
+<div class="stats" id="stats"></div>
+<main id="main"></main>
+<footer>البيانات في ملف data.js — حدّثه مع كل شيت أو ملف جديد. مفيش أرقام تليفونات أو أسرار في الداشبورد.</footer>
+<script src="data.js"></script>
+<script>
+const q=document.getElementById('q'),cat=document.getElementById('cat'),type=document.getElementById('type'),main=document.getElementById('main'),stats=document.getElementById('stats');
+[...new Set(ITEMS.map(i=>i.cat))].forEach(c=>cat.add(new Option(c,c)));
+[...new Set(ITEMS.map(i=>i.type))].forEach(t=>type.add(new Option(t,t)));
+function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function render(){
+ const needle=q.value.trim();
+ const list=ITEMS.filter(i=>(!cat.value||i.cat===cat.value)&&(!type.value||i.type===type.value)&&(!needle||JSON.stringify(i).includes(needle)));
+ stats.textContent=`${list.length} عنصر من ${ITEMS.length}`;
+ main.innerHTML='';
+ const cats=[...new Set(list.map(i=>i.cat))];
+ if(!list.length){main.innerHTML='<p>مفيش نتائج مطابقة.</p>';return}
+ cats.forEach(c=>{
+  const h=document.createElement('h2');h.textContent=c;main.appendChild(h);
+  const g=document.createElement('div');g.className='grid';
+  list.filter(i=>i.cat===c).forEach(i=>{
+   const d=document.createElement('article');d.className='card';
+   d.innerHTML=`<h3>${esc(i.name)}</h3>
+   <div class="meta"><span class="badge">${esc(i.type)}</span><span class="badge">${esc(i.date)}</span><span class="status">${esc(i.status)}</span></div>
+   <p><span class="lbl">الهدف:</span> ${esc(i.goal)}</p>
+   <p><span class="lbl">عملناه ليه:</span> ${esc(i.why)}</p>
+   <p class="next"><span class="lbl">الخطوة الجاية:</span> ${esc(i.next)}</p>
+   ${i.link?`<a class="open" href="${esc(i.link)}" target="_blank" rel="noopener">افتح الشيت</a>`:'<div class="nolink">ملف محلي — اطلبه في الشات</div>'}`;
+   g.appendChild(d);
+  });
+  main.appendChild(g);
+ });
+}
+[q,cat,type].forEach(el=>el.addEventListener('input',render));
+render();
+</script>
+</body>
+</html>
